@@ -85,7 +85,7 @@ public class JwtAuthorizationFilter extends OncePerRequestFilter {
 
             System.out.println("userId!!!! = " + userId);
 
-            UserDetails userDetails = userService.loadUserByUsername(userId);
+            UserDetails userDetails = userService.loadUserById(userId);
 
             // 권한 세팅
             List<GrantedAuthority> authorities = Collections.singletonList(new SimpleGrantedAuthority(role));

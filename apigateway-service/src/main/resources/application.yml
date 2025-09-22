@@ -57,6 +57,12 @@ spring:
             - id: user-service
               uri: lb://USER-SERVICE
               predicates:
+                - Path=/users/validate
+                - Method=GET
+
+            - id: user-service
+              uri: lb://USER-SERVICE
+              predicates:
                 - Path=/users/**
                 - Method=GET
               filters:
@@ -80,8 +86,6 @@ spring:
               predicates:
                 - Path=/products
                 - Method=POST
-              filters:
-                - AuthorizationHeaderFilter
 
             - id: product-service-update
               uri: lb://PRODUCT-SERVICE

@@ -4,42 +4,48 @@ import com.example.productservice.dto.ProductRequestDto;
 import com.example.productservice.dto.ProductResponseDto;
 import com.example.productservice.dto.ProductSearchDto;
 import com.example.productservice.service.ProductService;
-import lombok.RequiredArgsConstructor;
+import io.jsonwebtoken.Claims;
+import io.jsonwebtoken.Jwts;
+import io.jsonwebtoken.SignatureAlgorithm;
+
+import org.springframework.boot.web.client.RestTemplateBuilder;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-import org.springframework.http.HttpStatus;
+import org.springframework.http.*;
 
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.client.RestTemplate;
 import org.springframework.web.server.ResponseStatusException;
 
+import javax.crypto.SecretKey;
+import javax.crypto.spec.SecretKeySpec;
+import java.nio.charset.StandardCharsets;
+
 @RestController
-@RequiredArgsConstructor
 @RequestMapping("/products")
 public class ProductController {
 
     private final ProductService productService;
+    private final RestTemplate restTemplate;
+    private final String userServiceUrl = "http://localhost:8000/users/validate";
+
+    public ProductController(ProductService productService, RestTemplateBuilder restTemplate) {
+        this.productService = productService;
+        this.restTemplate = restTemplate.build();
+    }
 
     @PostMapping
-    @PreAuthorize("hasRole('ADMIN')")
     public ProductResponseDto createProduct(@RequestBody ProductRequestDto productRequestDto,
-                                            Authentication authentication) {
-        if (authentication == null || !authentication.isAuthenticated()) {
-            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Authentication required.");
-        }
+                                            @RequestHeader("Authorization") String token) {
 
-        boolean isAdmin = authentication.getAuthorities().stream()
-                .anyMatch(auth -> auth.getAuthority().equals("ROLE_ADMIN"));
+        System.out.println("userServiceUrl!! = " + userServiceUrl);
+        System.out.println("token!! = " + token);
 
-        if (!isAdmin) {
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Access denied. ADMIN only.");
-        }
-
-        System.out.println("Controller Authentication: " + authentication);
-        System.out.println("Controller Authorities: " + authentication.getAuthorities());
         return productService.createProduct(productRequestDto);
     }
+
 
     @GetMapping("/getAll")
     public Page<ProductResponseDto> getProducts(ProductSearchDto searchDto, Pageable pageable) {

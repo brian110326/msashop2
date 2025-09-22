@@ -71,15 +71,8 @@ public class AuthorizationHeaderFilter extends AbstractGatewayFilterFactory<Auth
             System.out.println("Gateway - method: " + request.getMethod());
             System.out.println("Gateway - Authorization: " + request.getHeaders().getFirst(HttpHeaders.AUTHORIZATION));
 
-            ServerHttpRequest mutatedRequest = request.mutate()
-                    .header(HttpHeaders.AUTHORIZATION, authorizationHeader)
-                    .build();
 
-            log.info("Gateway - Authorization header after mutate: {}", mutatedRequest.getHeaders().getFirst(HttpHeaders.AUTHORIZATION));
-
-
-            //return chain.filter(exchange);
-            return chain.filter(exchange.mutate().request(mutatedRequest).build());
+            return chain.filter(exchange);
 
         });
 

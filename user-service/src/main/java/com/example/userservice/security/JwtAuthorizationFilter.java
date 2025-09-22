@@ -44,6 +44,7 @@ public class JwtAuthorizationFilter extends OncePerRequestFilter {
         System.out.println("User-Service - path: " + request.getRequestURI());
         System.out.println("User-Service - Authorization header: " + request.getHeader("Authorization"));
 
+        System.out.println("path = " + path);
         // 회원가입/로그인 요청은 필터 건너뜀
         if (path.equals("/users/join") || path.equals("/login")) {
             System.out.println("회원가입/로그인 경로라 건너뜀");
@@ -79,6 +80,8 @@ public class JwtAuthorizationFilter extends OncePerRequestFilter {
             if (!role.startsWith("ROLE_")) {
                 role = "ROLE_" + role;
             }
+
+            System.out.println("role = " + role);
 
             System.out.println("userId!!!! = " + userId);
 
